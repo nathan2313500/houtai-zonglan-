@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>系统后台管理原型</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <!-- 登录页面 -->
+    <div id="login-page" class="login-container">
+        <div class="login-card">
+            <div class="login-header">
+                <h3 class="welcome-title">Hi~欢迎登录</h3>
+                <p class="system-title">甘肃省公路局信息化系统总览管理系统</p>
+            </div>
+            <form id="login-form" class="login-form">
+                <div class="form-group">
+                    <div class="input-wrapper">
+                        <i class="fas fa-user"></i>
+                        <input type="text" id="login-username" placeholder="用户名" value="admin" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <div class="input-wrapper">
+                        <i class="fas fa-lock"></i>
+                        <input type="password" id="login-password" placeholder="密码" value="admin123" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <div class="input-wrapper">
+                        <i class="fas fa-shield-alt"></i>
+                        <input type="text" id="login-captcha" placeholder="验证码" maxlength="4" value="2" required>
+                        <div class="captcha-display">1+1</div>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <div class="remember-me">
+                        <input type="checkbox" id="remember-me">
+                        <label for="remember-me">记住我</label>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <button type="submit" class="login-btn">
+                        <i class="fas fa-sign-in-alt"></i>
+                        登录
+                    </button>
+                </div>
+                <div id="login-error" class="login-error" style="display: none;">
+                    <i class="fas fa-exclamation-circle"></i>
+                    <span id="error-message">用户名或密码错误</span>
+                </div>
+            </form>
+
+        </div>
+    </div>
+
+    <!-- 主应用容器 -->
+    <div id="main-app" class="container" style="display: none;">
+        <!-- 侧边栏 -->
+        <div class="sidebar">
+            <div class="logo">
+                <h2><i class="fas fa-cogs"></i> 系统管理</h2>
+            </div>
+            <nav class="nav-menu">
+                <ul>
+                    <li class="nav-item active" data-page="category">
+                        <i class="fas fa-folder"></i>
+                        <span>系统类别管理</span>
+                    </li>
+                    <li class="nav-item" data-page="system">
+                        <i class="fas fa-server"></i>
+                        <span>系统管理</span>
+                    </li>
+                    <li class="nav-item" data-page="user-management">
+                        <i class="fas fa-users"></i>
+                        <span>访客管理</span>
+                    </li>
+                    <li class="nav-item" data-page="user">
+                        <i class="fas fa-user-cog"></i>
+                        <span>用户设置</span>
+                    </li>
+                    <li class="nav-item" data-page="log">
+                        <i class="fas fa-file-alt"></i>
+                        <span>系统日志</span>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+
+        <!-- 主内容区 -->
+        <div class="main-content">
+            <!-- 头部 -->
+            <header class="header">
+                <div class="header-left">
+                    <h1 id="page-title">系统类别管理</h1>
+                </div>
+                <div class="header-right">
+                    <div class="user-info">
+                        <i class="fas fa-user-circle"></i>
+                        <span>管理员</span>
+                        <button id="logout-btn" class="logout-btn" title="退出登录">
+                            <i class="fas fa-sign-out-alt"></i>
+                        </button>
+                    </div>
+                </div>
+            </header>
+
+            <!-- 系统类别管理页面 -->
+            <div id="category-page" class="page active">
+                <div class="page-header">
+                    <button class="btn btn-primary" id="add-category-btn">
+                        <i class="fas fa-plus"></i> 新建类别
+                    </button>
+                </div>
+                <div class="content-card">
+                    <div class="card-header">
+                        <h3>系统类别列表</h3>
+                        <span class="sort-hint">拖拽调整排序</span>
+                    </div>
+                    <div class="category-list" id="category-list">
+                        <!-- 类别项将通过JavaScript动态生成 -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- 系统管理页面 -->
+            <div id="system-page" class="page">
+                <div class="page-header">
+                    <button class="btn btn-primary" id="add-system-btn">
+                        <i class="fas fa-plus"></i> 新建系统
+                    </button>
+                </div>
+                
+                <!-- 筛选区域 -->
+                <div class="filter-section">
+                    <div class="filter-row">
+                        <div class="filter-item">
+                            <label>搜索系统</label>
+                            <div class="search-box">
+                                <i class="fas fa-search"></i>
+                                <input type="text" id="system-search" placeholder="请输入系统名称">
+                                <button class="search-clear-btn" id="search-clear-btn" title="清除搜索">
+                                    <i class="fas fa-times"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="filter-item">
+                            <label>按类别筛选</label>
+                            <select id="category-filter">
+                                <option value="">全部类别</option>
+                            </select>
+                        </div>
+                        <div class="filter-item">
+                            <label>显示状态</label>
+                            <select id="status-filter">
+                                <option value="">全部状态</option>
+                                <option value="true">显示</option>
+                                <option value="false">隐藏</option>
+                            </select>
+                        </div>
+                        <div class="filter-item">
+                            <label>操作</label>
+                            <div class="filter-actions">
+                                <button class="btn btn-primary" id="search-trigger-btn">
+                                    <i class="fas fa-search"></i> 搜索
+                                </button>
+                                <button class="btn btn-secondary" id="reset-filters-btn">
+                                    <i class="fas fa-undo"></i> 重置
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="content-card">
+                    <div class="card-header">
+                        <h3>系统列表</h3>
+                    </div>
+                    <div class="table-container">
+                        <table class="data-table" id="system-table">
+                            <thead>
+                                <tr>
+                                    <th>系统名称</th>
+                                    <th>地址</th>
+                                    <th>绑定访客</th>
+                                    <th>是否显示</th>
+                                    <th>所属类别</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody id="system-table-body">
+                                <!-- 系统数据将通过JavaScript动态生成 -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 用户管理页面 -->
+            <div id="user-management-page" class="page">
+                <div class="page-header">
+                    <button class="btn btn-primary" id="add-user-btn">
+                        <i class="fas fa-plus"></i> 新建访客
+                    </button>
+                </div>
+                
+                <div class="content-card">
+                    <div class="card-header">
+                        <h3>访客列表</h3>
+                    </div>
+                    <div class="table-container">
+                        <table class="data-table" id="user-table">
+                            <thead>
+                                <tr>
+                                    <th>访客名</th>
+                                    <th>部门</th>
+                                    <th>状态</th>
+                                    <th>绑定系统</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody id="user-table-body">
+                                <!-- 访客数据将通过JavaScript动态生成 -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 用户设置页面 -->
+            <div id="user-page" class="page">
+                <div class="content-card">
+                    <div class="card-header">
+                        <h3>用户设置</h3>
+                    </div>
+                    <div class="form-container">
+                        <form id="user-settings-form">
+                            <div class="form-group">
+                                <label>用户名</label>
+                                <input type="text" value="管理员" readonly>
+                            </div>
+                            <div class="form-group">
+                                <label>修改密码</label>
+                                <input type="password" placeholder="输入新密码">
+                            </div>
+                            <div class="form-group">
+                                <label>确认密码</label>
+                                <input type="password" placeholder="确认新密码">
+                            </div>
+                            <div class="form-actions">
+                                <button type="submit" class="btn btn-primary">保存设置</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 系统日志页面 -->
+            <div id="log-page" class="page">
+                <div class="page-header">
+                    <div class="header-actions">
+                        <button class="btn btn-primary" id="export-logs-btn">
+                            <i class="fas fa-download"></i> 导出日志
+                        </button>
+                        <button class="btn btn-secondary" id="clear-logs-btn">
+                            <i class="fas fa-trash"></i> 清空日志
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- 日志筛选区域 -->
+                <div class="filter-section">
+                    <div class="filter-row">
+                        <div class="filter-item">
+                            <label>搜索日志</label>
+                            <div class="search-box">
+                                <i class="fas fa-search"></i>
+                                <input type="text" id="log-search" placeholder="请输入关键词搜索日志内容">
+                                <button class="search-clear-btn" id="log-search-clear-btn" title="清除搜索">
+                                    <i class="fas fa-times"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="filter-item">
+                            <label>日志级别</label>
+                            <select id="log-level-filter">
+                                <option value="">全部级别</option>
+                                <option value="info">信息</option>
+                                <option value="warning">警告</option>
+                                <option value="error">错误</option>
+                            </select>
+                        </div>
+                        <div class="filter-item">
+                            <label>日志类型</label>
+                            <select id="log-type-filter">
+                                <option value="">全部类型</option>
+                                <option value="system">系统日志</option>
+                                <option value="portal">门户日志</option>
+                            </select>
+                        </div>
+                        <div class="filter-item">
+                            <label>时间范围</label>
+                            <div class="date-range">
+                                <input type="date" id="log-date-start" title="开始日期">
+                                <span>至</span>
+                                <input type="date" id="log-date-end" title="结束日期">
+                            </div>
+                        </div>
+                        <div class="filter-item">
+                            <label>操作</label>
+                            <div class="filter-actions">
+                                <button class="btn btn-primary" id="log-search-trigger-btn">
+                                    <i class="fas fa-search"></i> 搜索
+                                </button>
+                                <button class="btn btn-secondary" id="log-reset-filters-btn">
+                                    <i class="fas fa-undo"></i> 重置
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="content-card">
+                    <div class="card-header">
+                        <h3>日志列表</h3>
+                        <div class="log-stats">
+                            <div class="stat-item">
+                                <span class="stat-label">总计:</span>
+                                <span id="log-total-count" class="stat-value">0</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-label">信息:</span>
+                                <span id="log-info-count" class="stat-value info">0</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-label">警告:</span>
+                                <span id="log-warning-count" class="stat-value warning">0</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-label">错误:</span>
+                                <span id="log-error-count" class="stat-value error">0</span>
+                            </div>
+                            <button class="btn btn-sm btn-info" onclick="toggleLogCharts()" id="toggle-charts-btn">
+                                <i class="fas fa-chart-bar"></i> 显示图表
+                            </button>
+                        </div>
+                        
+                        <!-- 日志统计图表区域 -->
+                        <div id="log-charts-container" class="log-charts" style="display: none;">
+                            <div class="charts-row">
+                                <div class="chart-container">
+                                    <h4>日志级别分布</h4>
+                                    <canvas id="log-level-chart" width="300" height="200"></canvas>
+                                </div>
+                                <div class="chart-container">
+                                    <h4>日志类型分布</h4>
+                                    <canvas id="log-type-chart" width="300" height="200"></canvas>
+                                </div>
+                            </div>
+                            <div class="charts-row">
+                                <div class="chart-container chart-wide">
+                                    <h4>24小时日志趋势</h4>
+                                    <canvas id="log-trend-chart" width="600" height="200"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="log-container" id="log-container">
+                        <!-- 日志条目将通过JavaScript动态生成 -->
+                    </div>
+                    <div class="pagination" id="log-pagination">
+                        <!-- 分页控件将通过JavaScript动态生成 -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 模态框 -->
+    <div id="modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modal-title">标题</h3>
+                <span class="close" id="modal-close">&times;</span>
+            </div>
+            <div class="modal-body" id="modal-body">
+                <!-- 模态框内容将通过JavaScript动态生成 -->
+            </div>
+        </div>
+    </div>
+
+    <!-- 日志详情模态框 -->
+    <div id="log-detail-modal" class="modal">
+        <div class="modal-content modal-lg">
+            <div class="modal-header">
+                <h3>日志详情</h3>
+                <span class="close" onclick="closeModal('log-detail-modal')">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div class="log-detail-content">
+                    <div class="log-detail-row">
+                        <label>日志ID:</label>
+                        <span id="log-detail-id"></span>
+                    </div>
+                    <div class="log-detail-row">
+                        <label>时间:</label>
+                        <span id="log-detail-time"></span>
+                    </div>
+                    <div class="log-detail-row">
+                        <label>级别:</label>
+                        <span id="log-detail-level" class="log-level"></span>
+                    </div>
+                    <div class="log-detail-row">
+                        <label>类型:</label>
+                        <span id="log-detail-type"></span>
+                    </div>
+                    <div class="log-detail-row">
+                        <label>用户:</label>
+                        <span id="log-detail-user"></span>
+                    </div>
+                    <div class="log-detail-row">
+                        <label>IP地址:</label>
+                        <span id="log-detail-ip"></span>
+                    </div>
+                    <div class="log-detail-row">
+                        <label>消息:</label>
+                        <span id="log-detail-message"></span>
+                    </div>
+                    <div class="log-detail-row">
+                        <label>详细信息:</label>
+                        <div id="log-detail-details" class="log-details-text"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="closeModal('log-detail-modal')">关闭</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
